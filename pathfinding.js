@@ -6,6 +6,8 @@ export function runBFSAndRecordHistory(startTile, currentStep) {
     const previousStep = currentStep;
     
     const history = [];
+    const parentMap = new Map(); // Track parent relationships for arrows
+    
     // Don't reset currentStep here - preserve the user's position
     let frontier = [startTile];
     let reached = new Set([startTile.key]);
@@ -13,7 +15,7 @@ export function runBFSAndRecordHistory(startTile, currentStep) {
 
     if (startTile.isWall) {
         // If start is blocked, keep current step at 0
-        return { history, newStep: 0 };
+        return { history, newStep: 0, parentMap };
     }
 
     while (frontier.length > 0) {
@@ -27,6 +29,7 @@ export function runBFSAndRecordHistory(startTile, currentStep) {
                 if (neighborTile && !neighborTile.isWall && !reached.has(next.key)) {
                     reached.add(next.key);
                     frontier.push(neighborTile);
+                    parentMap.set(next.key, current.key); // Store parent relationship
                     newTilesAdded = true;
                 }
             }
@@ -46,7 +49,7 @@ export function runBFSAndRecordHistory(startTile, currentStep) {
         newStep = 0;
     }
     
-    return { history, newStep };
+    return { history, newStep, parentMap };
 }
 
 // Initialize all tiles with isWall = false

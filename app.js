@@ -38,6 +38,11 @@ document.getElementById('step-forward-button').addEventListener('click', () => {
     animationController.stepForward();
 });
 
+// Toggle switch for showing arrows
+document.getElementById('arrows-toggle').addEventListener('change', (e) => {
+    animationController.setShowArrows(e.target.checked);
+});
+
 // Initialize
 animationController.runBFS();
 updateUI();

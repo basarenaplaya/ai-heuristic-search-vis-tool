@@ -7,6 +7,8 @@ export class AnimationController {
         this.currentStep = 0;
         this._startTile = startTile;
         this.animationInterval = null;
+        this.parentMap = new Map();
+        this.showArrows = false;
     }
     
     get startTile() {
@@ -21,6 +23,7 @@ export class AnimationController {
         const result = runBFSAndRecordHistory(this._startTile, this.currentStep);
         this.history = result.history;
         this.currentStep = result.newStep;
+        this.parentMap = result.parentMap;
     }
 
     getHistory() {
@@ -36,7 +39,12 @@ export class AnimationController {
     }
 
     draw() {
-        drawGrid(this.history, this.currentStep, this._startTile.key);
+        drawGrid(this.history, this.currentStep, this._startTile.key, this.showArrows ? this.parentMap : null);
+    }
+    
+    setShowArrows(show) {
+        this.showArrows = show;
+        this.draw();
     }
 
     updateUIImpl() {
