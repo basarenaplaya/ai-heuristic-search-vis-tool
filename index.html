@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>A* Pathfinding Demo</title>
+    <style>
+        body { background-color: #333; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        canvas { background-color: #fff; }
+    </style>
+</head>
+<body>
+    <canvas id="pathfindingCanvas" width="800" height="700"></canvas>
+    <div id="controls" style="text-align: center; margin-top: 10px; color: white; font-family: sans-serif;">
+        <button id="start-bfs-button">Play Animation</button>
+        <button id="step-backward-button">&lt; Step Backward</button>
+        <input type="range" id="animation-slider" min="0" max="0" value="0" style="width: 400px;">
+        <button id="step-forward-button">Step Forward &gt;</button>
+        <span id="step-label">Step: 0</span>
+    </div>
+
+    <script src="script.js" type="module"></script>
+</body>
+</html>
