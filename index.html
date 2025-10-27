@@ -4,20 +4,150 @@
     <meta charset="UTF-8">
     <title>A* Pathfinding Demo</title>
     <style>
-        body { background-color: #333; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        canvas { background-color: #fff; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #2c2c2c;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        canvas {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .controls {
+            background-color: #3c3c3c;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+        
+        button:hover {
+            background-color: #357abd;
+        }
+        
+        button:active {
+            background-color: #2968a3;
+        }
+        
+        #animation-slider {
+            flex: 1;
+            min-width: 300px;
+            height: 6px;
+            background: #555;
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+        
+        #animation-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #4a90e2;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        #animation-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: #4a90e2;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .step-label {
+            color: #e0e0e0;
+            font-size: 16px;
+            font-weight: 600;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .title {
+            color: #fff;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .instructions {
+            color: #b0b0b0;
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.5;
+        }
     </style>
 </head>
 <body>
-    <canvas id="pathfindingCanvas" width="800" height="700"></canvas>
-    <div id="controls" style="text-align: center; margin-top: 10px; color: white; font-family: sans-serif;">
-        <button id="start-bfs-button">Play Animation</button>
-        <button id="step-backward-button">&lt; Step Backward</button>
-        <input type="range" id="animation-slider" min="0" max="0" value="0" style="width: 400px;">
-        <button id="step-forward-button">Step Forward &gt;</button>
-        <span id="step-label">Step: 0</span>
+    <div class="container">
+        <h1 class="title">A* Pathfinding Visualization</h1>
+        <p class="instructions">
+            Click and drag the GPS icon to move the start position. Draw walls by clicking and dragging on empty tiles. 
+            Erase walls by clicking and dragging on existing walls.
+        </p>
+        
+        <canvas id="pathfindingCanvas" width="1000" height="500"></canvas>
+        
+        <div class="controls">
+            <div class="controls-row">
+                <button id="start-bfs-button">▶ Play Animation</button>
+                <button id="step-backward-button">⏮ Step Back</button>
+                <input type="range" id="animation-slider" min="0" max="0" value="0">
+                <button id="step-forward-button">Step Forward ⏭</button>
+                <span id="step-label" class="step-label">Step: 0</span>
+            </div>
+        </div>
     </div>
 
-    <script src="script.js" type="module"></script>
+    <script src="app.js" type="module"></script>
 </body>
 </html>
