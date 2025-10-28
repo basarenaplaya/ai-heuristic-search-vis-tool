@@ -9,9 +9,16 @@ export class AnimationController {
         this._goalTile = null;
         this.animationInterval = null;
         this.parentMap = new Map();
+        this.costMap = new Map();
+        this.path = [];
+        this.totalCost = 0;
+        this.nodesExplored = 0;
         this.showArrows = false;
+        this.showCost = false;
+        this.showGoal = false;
         this.algorithm = 'bfs';
         this.earlyExit = false;
+        this._isPlaying = false;
     }
     
     get startTile() {
@@ -50,6 +57,11 @@ export class AnimationController {
         this.currentStep = result.newStep;
         this.parentMap = result.parentMap;
         this.costMap = result.costMap;
+        this.path = result.path;
+        this.totalCost = result.totalCost;
+        this.nodesExplored = result.nodesExplored;
+        this.draw();
+        this.updateDemoInfo();
     }
 
     getHistory() {
@@ -151,6 +163,57 @@ export class AnimationController {
         this.stopAnimation();
         this.currentStep = parseInt(value, 10);
         this.updateUIImpl();
+    }
+    
+    updateDemoInfo() {
+        // Update algorithm info
+        const algorithmInfo = document.getElementById('algorithm-info');
+        if (algorithmInfo) {
+            const algorithmNames = {
+                'bfs': 'Breadth-First Search',
+                'dijkstra': "Dijkstra's Algorithm", 
+                'greedy': 'Greedy Best-First Search',
+                'astar': 'A* (A-Star) Search'
+            };
+            algorithmInfo.textContent = algorithmNames[this.algorithm] || this.algorithm;
+        }
+        
+        // Update path info
+        const pathInfo = document.getElementById('path-info');
+        if (pathInfo) {
+            if (this.path && this.path.length > 0) {
+                pathInfo.textContent = `Path Length: ${this.path.length} tiles`;
+            } else {
+                pathInfo.textContent = 'No path found';
+            }
+        }
+        
+        // Update cost info
+        const costInfo = document.getElementById('cost-info');
+        if (costInfo) {
+            if (this.totalCost > 0) {
+                costInfo.textContent = `Total Cost: ${this.totalCost}`;
+            } else {
+                costInfo.textContent = 'Cost: N/A';
+            }
+        }
+        
+        // Update nodes explored info
+        const nodesInfo = document.getElementById('nodes-info');
+        if (nodesInfo) {
+            nodesInfo.textContent = `Nodes Explored: ${this.nodesExplored}`;
+        }
+        
+        // Update efficiency info
+        const efficiencyInfo = document.getElementById('efficiency-info');
+        if (efficiencyInfo) {
+            if (this.path && this.path.length > 0) {
+                const efficiency = ((this.path.length / this.nodesExplored) * 100).toFixed(1);
+                efficiencyInfo.textContent = `Efficiency: ${efficiency}%`;
+            } else {
+                efficiencyInfo.textContent = 'Efficiency: N/A';
+            }
+        }
     }
 }
 
