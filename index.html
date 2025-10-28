@@ -37,14 +37,31 @@
         
         .controls {
             background-color: #3c3c3c;
-            padding: 20px;
+            padding: 25px;
             border-radius: 12px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 20px;
             width: 100%;
-            max-width: 800px;
+            max-width: 1000px;
+        }
+        
+        .control-section {
+            background-color: #4a4a4a;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .section-title {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            text-align: center;
         }
         
         .toggle-section {
@@ -106,6 +123,147 @@
             color: #e0e0e0;
             font-size: 14px;
             font-weight: 500;
+        }
+        
+        .algorithm-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .algorithm-label {
+            color: #e0e0e0;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        select {
+            background-color: #555;
+            color: #fff;
+            border: 2px solid #666;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+        
+        select:hover {
+            border-color: #4a90e2;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+        
+        .tool-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .radio-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .radio-group input[type="radio"] {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #666;
+            border-radius: 50%;
+            background-color: #555;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .radio-group input[type="radio"]:checked {
+            border-color: #4a90e2;
+            background-color: #4a90e2;
+        }
+        
+        .radio-group input[type="radio"]:checked::after {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #fff;
+            margin: 3px auto;
+        }
+        
+        .radio-label {
+            color: #e0e0e0;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #666;
+            border-radius: 4px;
+            background-color: #555;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .checkbox-group input[type="checkbox"]:checked {
+            border-color: #4a90e2;
+            background-color: #4a90e2;
+        }
+        
+        .checkbox-group input[type="checkbox"]:checked::after {
+            content: '✓';
+            display: block;
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 14px;
+        }
+        
+        .checkbox-label {
+            color: #e0e0e0;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .action-button {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+        
+        .action-button:hover {
+            background-color: #c0392b;
+        }
+        
+        .action-button:active {
+            background-color: #a93226;
         }
         
         .controls-row {
@@ -192,27 +350,85 @@
     <div class="container">
         <h1 class="title">A* Pathfinding Visualization</h1>
         <p class="instructions">
-            Click and drag the GPS icon to move the start position. Draw walls by clicking and dragging on empty tiles. 
-            Erase walls by clicking and dragging on existing walls.
+            Drag the GPS icon to move the start position. Use Draw Walls tool to create obstacles. 
+            Toggle "Show Goal" to place and move the target. Choose your algorithm and toggle options as needed.
         </p>
         
         <canvas id="pathfindingCanvas" width="1000" height="500"></canvas>
         
         <div class="controls">
-            <div class="toggle-section">
-                <span class="toggle-label">Show Path Arrows</span>
-                <label class="toggle-switch">
-                    <input type="checkbox" id="arrows-toggle">
-                    <span class="slider"></span>
-                </label>
+            <!-- Animation Controls -->
+            <div class="control-section">
+                <div class="section-title">Animation</div>
+                <div class="controls-row">
+                    <button id="start-bfs-button">▶ Play Animation</button>
+                    <button id="step-backward-button">⏮ Step Back</button>
+                    <input type="range" id="animation-slider" min="0" max="0" value="0">
+                    <button id="step-forward-button">Step Forward ⏭</button>
+                    <span id="step-label" class="step-label">Step: 0</span>
+                </div>
             </div>
             
-            <div class="controls-row">
-                <button id="start-bfs-button">▶ Play Animation</button>
-                <button id="step-backward-button">⏮ Step Back</button>
-                <input type="range" id="animation-slider" min="0" max="0" value="0">
-                <button id="step-forward-button">Step Forward ⏭</button>
-                <span id="step-label" class="step-label">Step: 0</span>
+            <!-- Algorithm Selection -->
+            <div class="control-section">
+                <div class="section-title">Algorithm</div>
+                <div class="algorithm-selector">
+                    <span class="algorithm-label">Choose Algorithm:</span>
+                    <select id="algorithm-select">
+                        <option value="bfs">Breadth-First Search (BFS)</option>
+                        <option value="dijkstra">Dijkstra's Algorithm</option>
+                        <option value="greedy">Greedy Best-First Search</option>
+                        <option value="astar">A* Search</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Tool Selection -->
+            <div class="control-section">
+                <div class="section-title">Tools</div>
+                <div class="tool-selector">
+                    <div class="radio-group">
+                        <input type="radio" id="tool-draw-walls" name="tool" value="draw-walls" checked>
+                        <label for="tool-draw-walls" class="radio-label">🧱 Draw Walls</label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Options -->
+            <div class="control-section">
+                <div class="section-title">Options</div>
+                <div class="tool-selector">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="early-exit-toggle">
+                        <label for="early-exit-toggle" class="checkbox-label">Early Exit</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="show-goal-toggle" checked>
+                        <label for="show-goal-toggle" class="checkbox-label">Show Goal</label>
+                    </div>
+                    <div class="toggle-section">
+                        <span class="toggle-label">Show Path Arrows</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="arrows-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-section">
+                        <span class="toggle-label">Show Cost</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="cost-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="control-section">
+                <div class="section-title">Actions</div>
+                <div class="tool-selector">
+                    <button id="reset-walls-button" class="action-button">🗑️ Reset Walls</button>
+                </div>
             </div>
         </div>
     </div>

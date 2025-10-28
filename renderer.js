@@ -4,21 +4,36 @@ import { finiteGrid, canvas, ctx, CELL_SIZE } from './config.js';
 const startIcon = new Image();
 startIcon.src = 'icons/start.png';
 
-// Track if icon is ready
-let isIconReady = false;
+// Load the goal icon
+const goalIcon = new Image();
+goalIcon.src = 'icons/goal.png';
+
+// Track if icons are ready
+let isStartIconReady = false;
+let isGoalIconReady = false;
 let iconLoadCallbacks = [];
 
-// Set up onload handler
+// Set up onload handlers
 startIcon.onload = () => {
-    isIconReady = true;
-    // Call all registered callbacks
-    iconLoadCallbacks.forEach(callback => callback());
-    iconLoadCallbacks = [];
+    isStartIconReady = true;
+    checkIconsReady();
 };
 
-// Export function to check and wait for icon
+goalIcon.onload = () => {
+    isGoalIconReady = true;
+    checkIconsReady();
+};
+
+function checkIconsReady() {
+    if (isStartIconReady && isGoalIconReady) {
+        // Call all registered callbacks
+        iconLoadCallbacks.forEach(callback => callback());
+        iconLoadCallbacks = [];
+    }
+}
+
 export function waitForIconAndRedraw(callback) {
-    if (isIconReady) {
+    if (isStartIconReady && isGoalIconReady) {
         callback();
     } else {
         iconLoadCallbacks.push(callback);
@@ -26,10 +41,10 @@ export function waitForIconAndRedraw(callback) {
 }
 
 export function isIconLoaded() {
-    return isIconReady;
+    return isStartIconReady && isGoalIconReady;
 }
 
-export function drawGrid(history, currentStep, startTileKey, parentMap = null) {
+export function drawGrid(history, currentStep, startTileKey, parentMap = null, goalTileKey = null, showCost = false, costMap = null) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const reachedThisStep = (history.length > 0 && history[currentStep]) ? history[currentStep] : new Set();
     const reachedPreviousStep = (currentStep > 0 && history[currentStep - 1]) ? history[currentStep - 1] : new Set();
@@ -37,8 +52,8 @@ export function drawGrid(history, currentStep, startTileKey, parentMap = null) {
     for (const tile of finiteGrid.tiles) {
         const topLeftCorner = finiteGrid.vertexToScreen({ q: tile.q, r: tile.r });
         
-        // Skip drawing background color for the start tile - we'll draw the icon instead
-        if (tile.key !== startTileKey) {
+        // Skip drawing background color for the start tile and goal tile - we'll draw icons instead
+        if (tile.key !== startTileKey && tile.key !== goalTileKey) {
             let color = '#f0f0f0';
             if (tile.isWall) { color = '#333'; }
             else if (reachedThisStep.has(tile.key)) {
@@ -52,14 +67,14 @@ export function drawGrid(history, currentStep, startTileKey, parentMap = null) {
         ctx.strokeRect(topLeftCorner.x, topLeftCorner.y, CELL_SIZE, CELL_SIZE);
     }
     
-    // Draw arrows if enabled and parent map is available
-    if (parentMap && reachedThisStep.size > 0) {
+    // Draw arrows if enabled and parent map is available (only if cost is not shown)
+    if (parentMap && reachedThisStep.size > 0 && !showCost) {
         drawArrows(parentMap, reachedThisStep, startTileKey);
     }
     
     // Draw the start icon on top of the start tile
     const startTile = finiteGrid.tiles.find(tile => tile.key === startTileKey);
-    if (startTile && isIconReady) {
+    if (startTile && isStartIconReady) {
         const topLeftCorner = finiteGrid.vertexToScreen({ q: startTile.q, r: startTile.r });
         const iconSize = CELL_SIZE; // Icon size matches cell size
         
@@ -77,6 +92,32 @@ export function drawGrid(history, currentStep, startTileKey, parentMap = null) {
         ctx.save();
         ctx.drawImage(startIcon, iconX, iconY, iconSize, iconSize);
         ctx.restore();
+    }
+    
+    // Draw the goal icon if it exists
+    if (goalTileKey) {
+        const goalTile = finiteGrid.tiles.find(tile => tile.key === goalTileKey);
+        if (goalTile && isGoalIconReady) {
+            const topLeftCorner = finiteGrid.vertexToScreen({ q: goalTile.q, r: goalTile.r });
+            const iconSize = CELL_SIZE - 2; // Slightly smaller than cell
+            
+            // Calculate tile center
+            const tileCenterX = topLeftCorner.x + CELL_SIZE / 2;
+            const tileCenterY = topLeftCorner.y + CELL_SIZE / 2;
+            
+            // Position icon centered
+            const iconX = tileCenterX - iconSize / 2;
+            const iconY = tileCenterY - iconSize / 2;
+            
+            ctx.save();
+            ctx.drawImage(goalIcon, iconX, iconY, iconSize, iconSize);
+            ctx.restore();
+        }
+    }
+    
+    // Draw cost numbers if enabled
+    if (showCost && costMap && reachedThisStep.size > 0) {
+        drawCosts(costMap, reachedThisStep, startTileKey);
     }
 }
 
@@ -151,6 +192,33 @@ function drawArrows(parentMap, reachedTiles, startTileKey) {
             headY - arrowHeadSize * Math.sin(headAngle + Math.PI / 6)
         );
         ctx.stroke();
+    }
+    
+    ctx.restore();
+}
+
+function drawCosts(costMap, reachedTiles, startTileKey) {
+    ctx.save();
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold 12px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    
+    for (const tileKey of reachedTiles) {
+        if (tileKey === startTileKey) continue; // Skip start tile
+        
+        const cost = costMap.get(tileKey);
+        if (cost === undefined) continue;
+        
+        const tile = finiteGrid.lookupTile.get(tileKey);
+        if (!tile) continue;
+        
+        const topLeftCorner = finiteGrid.vertexToScreen({ q: tile.q, r: tile.r });
+        const tileCenterX = topLeftCorner.x + CELL_SIZE / 2;
+        const tileCenterY = topLeftCorner.y + CELL_SIZE / 2;
+        
+        // Draw cost number
+        ctx.fillText(cost.toString(), tileCenterX, tileCenterY);
     }
     
     ctx.restore();

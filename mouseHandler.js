@@ -7,6 +7,8 @@ export class MouseHandler {
         this.isMouseDown = false;
         this.drawMode = null;
         this.isDraggingStart = false;
+        this.isDraggingGoal = false;
+        this.currentTool = 'draw-walls';
     }
 
     getTileFromMouseEvent(e) {
@@ -23,10 +25,11 @@ export class MouseHandler {
         if (!tile) return;
 
         const startTileKey = this.animationController._startTile.key;
+        const goalTileKey = this.animationController._goalTile?.key;
         
         // If we're dragging the start position
         if (this.isDraggingStart) {
-            if (tile.key !== startTileKey && !tile.isWall) {
+            if (tile.key !== startTileKey && tile.key !== goalTileKey && !tile.isWall) {
                 // Move start position to new tile
                 this.animationController.setStartTile(tile);
                 
@@ -41,29 +44,49 @@ export class MouseHandler {
             }
             return;
         }
-
-        // Determine the tile's new wall state based on the drag mode
-        let newWallState;
-        if (this.drawMode === 'drawing') {
-            newWallState = true;
-        } else if (this.drawMode === 'erasing') {
-            newWallState = false;
-        } else {
+        
+        // If we're dragging the goal position
+        if (this.isDraggingGoal) {
+            if (tile.key !== startTileKey && tile.key !== goalTileKey && !tile.isWall) {
+                // Move goal position to new tile
+                this.animationController.setGoalTile(tile);
+                
+                // Stop any running animation
+                this.animationController.stopAnimation();
+                
+                // Re-run BFS to get new history
+                this.animationController.runBFS();
+                
+                // Update the UI
+                this.animationController.updateUIImpl();
+            }
             return;
         }
-        
-        // Only proceed if we are actually changing something
-        if (tile.key !== startTileKey && tile.isWall !== newWallState) {
-            tile.isWall = newWallState;
+
+        // Handle wall drawing/erasing
+        if (this.currentTool === 'draw-walls') {
+            let newWallState;
+            if (this.drawMode === 'drawing') {
+                newWallState = true;
+            } else if (this.drawMode === 'erasing') {
+                newWallState = false;
+            } else {
+                return;
+            }
             
-            // Stop any running animation
-            this.animationController.stopAnimation();
-            
-            // Re-run BFS to get new history
-            this.animationController.runBFS();
-            
-            // Update the UI
-            this.animationController.updateUIImpl();
+            // Only proceed if we are actually changing something
+            if (tile.key !== startTileKey && tile.key !== goalTileKey && tile.isWall !== newWallState) {
+                tile.isWall = newWallState;
+                
+                // Stop any running animation
+                this.animationController.stopAnimation();
+                
+                // Re-run BFS to get new history
+                this.animationController.runBFS();
+                
+                // Update the UI
+                this.animationController.updateUIImpl();
+            }
         }
     }
 
@@ -73,16 +96,28 @@ export class MouseHandler {
             const tile = this.getTileFromMouseEvent(e);
             if (tile) {
                 const startTileKey = this.animationController._startTile.key;
+                const goalTileKey = this.animationController._goalTile?.key;
                 
                 // Check if clicking on start tile
                 if (tile.key === startTileKey) {
                     this.isDraggingStart = true;
+                    this.isDraggingGoal = false;
+                    this.drawMode = null;
+                    canvas.style.cursor = 'grabbing';
+                } else if (tile.key === goalTileKey) {
+                    this.isDraggingGoal = true;
+                    this.isDraggingStart = false;
                     this.drawMode = null;
                     canvas.style.cursor = 'grabbing';
                 } else {
-                    // Normal wall drawing/erasing
+                    // Handle based on current tool
                     this.isDraggingStart = false;
-                    this.drawMode = !tile.isWall ? 'drawing' : 'erasing';
+                    this.isDraggingGoal = false;
+                    
+                    if (this.currentTool === 'draw-walls') {
+                        this.drawMode = !tile.isWall ? 'drawing' : 'erasing';
+                    }
+                    
                     this.handleMouseInteraction(e);
                 }
             }
@@ -94,8 +129,17 @@ export class MouseHandler {
             } else {
                 // Update cursor on hover
                 const tile = this.getTileFromMouseEvent(e);
-                if (tile && tile.key === this.animationController._startTile.key) {
-                    canvas.style.cursor = 'grab';
+                if (tile) {
+                    const startTileKey = this.animationController._startTile.key;
+                    const goalTileKey = this.animationController._goalTile?.key;
+                    
+                    if (tile.key === startTileKey || tile.key === goalTileKey) {
+                        canvas.style.cursor = 'grab';
+                    } else if (this.currentTool === 'draw-walls') {
+                        canvas.style.cursor = tile.isWall ? 'grab' : 'crosshair';
+                    } else {
+                        canvas.style.cursor = 'default';
+                    }
                 } else {
                     canvas.style.cursor = 'default';
                 }
@@ -106,8 +150,13 @@ export class MouseHandler {
             this.isMouseDown = false;
             this.drawMode = null;
             this.isDraggingStart = false;
+            this.isDraggingGoal = false;
             canvas.style.cursor = 'default';
         });
+    }
+    
+    setCurrentTool(tool) {
+        this.currentTool = tool;
     }
 }
 
